@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { GoogleOAuthProvider, GoogleLogin, googleLogout } from '@react-oauth/google';
+import { BACKEND, GOOGLE_CLIENT_ID } from './config';
 
 export default function App() {
   const [user, setUser] = useState(null);
 
   const handleLoginSuccess = async (credentialResponse) => {
     try {
-      const res = await fetch('http://localhost:8000/google-login/', {
+      const res = await fetch(`${BACKEND}/google-login/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ access_token: credentialResponse.credential }),
@@ -15,7 +16,6 @@ export default function App() {
       const data = await res.json();
 
       if (data.user) setUser(data.user);
-      console.log('JWT Token + user info:', data);
     } catch (error) {
       console.error('Login failed', error);
     }
@@ -27,7 +27,7 @@ export default function App() {
   };
 
   return (
-    <GoogleOAuthProvider clientId="306304482324-t6okpjml4j4r622160shhoivf9nc1ccc.apps.googleusercontent.com">
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <div style={{ padding: '2rem', textAlign: 'center' }}>
         <h1>{user ? `Hello ${user.first_name || user.username || user.name}` : 'Hello Guest'}</h1>
         {!user ? (
